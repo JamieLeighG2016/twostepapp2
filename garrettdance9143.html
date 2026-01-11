@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dating App - Two Step</title>
+  <style>
+    :root {
+      --saddle-brown: #8b4513;
+      --tan: #d2b48c;
+      --cactus-green: #556b2f;
+      --cream: #fdf5e6;
+    }
+    body {
+      font-family: Georgia, serif;
+      background: var(--cream);
+      padding: 5px;
+    }
+    .container {
+      width: 70%;
+      max-width: 350px;
+      margin: auto;
+      background: white;
+      padding: 10px;
+      border-radius: 5px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    .app-header {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: var(--saddle-brown);
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+    .lasso-logo {
+      max-width: 150px;
+      height: auto;
+    }
+    h2 { margin-bottom: 5px; }
+    select, input, button {
+      width: 100%;
+      padding: 10px;
+      font-size: 18px;
+      margin-top: 10px;
+      border: 1px solid var(--saddle-brown);
+      border-radius: 5px;
+    }
+    button {
+      background-color: var(--saddle-brown);
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover { background-color: #a0522d; }
+    .step { display: none; }
+    .step.active { display: block; }
+    .tab-toggle {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 10px;
+    }
+    .tab-toggle button {
+      flex: 1;
+      border-radius: 0;
+      background-color: var(--tan);
+      color: black;
+    }
+    .tab-toggle button.active {
+      background-color: var(--saddle-brown);
+      color: white;
+    }
+    .tos {
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    /* Profile picture preview fix */
+    #profilePicturePreview {
+      display: none;
+      max-width: 100%;
+      height: auto;
+      margin-top: 10px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Logo Header -->
+  <header class="app-header">
+    <img src="Two Step.png" alt="Two Step Logo" class="lasso-logo" />
+  </header>
+
+  <!-- Step 0: Signup/Login + Venue Selection -->
+  <div class="step active" id="stepAuth">
+    <div class="tab-toggle">
+      <button id="loginTab" class="active" onclick="switchAuthTab('login')">Login</button>
+      <button id="signupTab" onclick="switchAuthTab('signup')">Signup</button>
+    </div>
+
+    <div id="loginForm">
+      <h2>Login</h2>
+      <input type="text" id="loginUsername" placeholder="Username" required />
+      <input type="password" id="loginPassword" placeholder="Password" required />
+      <button onclick="validateLogin()">Login</button>
+      <p id="loginMessage"></p>
+    </div>
+
+    <div id="signupForm" style="display:none;">
+      <h2>Signup</h2>
+      <input type="text" id="signupUsername" placeholder="New Username" required />
+      <input type="password" id="signupPassword" placeholder="New Password" required />
+      <button onclick="signupUser()">Create Account</button>
+      <p id="signupMessage"></p>
+    </div>
+
+    <!-- Venue selection moved here -->
+    <div>
+      <h2>Select Venue</h2>
+      <select id="venueSelect">
+        <option value="">-- Choose a Venue --</option>
+        <option value="Wild West">Wild West</option>
+        <option value="Location B">Location B</option>
+        <option value="Location C">Location C</option>
+      </select>
+    </div>
+
+    <div class="tos">
+      <strong>Terms of Service:</strong><br>
+      No vulgar or inappropriate pictures, language or content allowed. Misuse of the app may result in removal from the platform.
+    </div>
+  </div>
+
+  <!-- Step 1: Under or Over 18 -->
+  <div class="step" id="stepAgeChoice">
+    <h2>Please Confirm</h2>
+    <p>Are you under or over 18?</p>
+    <div class="buttons">
+      <button onclick="chooseUnder18()">Under 18</button>
+      <button onclick="chooseOver18()">18 or Older</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Enter Birthdate -->
+  <div class="step" id="stepBirthdate">
+    <h2>Confirm Your Age</h2>
+    <label for="birthdate">Birthdate:</label>
+    <input type="date" id="birthdate" required />
+    <button onclick="confirmBirthdate()">Continue</button>
+    <p id="birthdateMessage"></p>
+  </div>
+
+  <!-- Step 3: Dance Partner Selection -->
+  <div class="step" id="stepPartnerRange">
+    <h2>Preferred Dance Partner Age Range</h2>
+    <select id="partnerRange"></select>
+    <button onclick="goToStepGender()">Next</button>
+  </div>
+
+  <!-- Step 4: Gender -->
+  <div class="step" id="stepGender">
+    <h2>Your Gender</h2>
+    <select id="userGender">
+      <option value="">-- Select Gender --</option>
+      <option>Male</option>
+      <option>Female</option>
+      <option>NonBinary</option>
+      <option>Other</option>
+    </select>
+    <button onclick="goToStepPrefGender()">Next</button>
+  </div>
+
+  <!-- Step 5: Preferred Partner Gender -->
+  <div class="step" id="stepPrefGender">
+    <h2>Preferred Dance Partner Gender</h2>
+    <select id="preferredGender">
+      <option value="">-- Select Preference --</option>
+      <option>Male</option>
+      <option>Female</option>
+      <option>NonBinary</option>
+      <option>Other</option>
+    </select>
+    <button onclick="goToStepPhoto()">Next</button>
+  </div>
+
+  <!-- Step 6: Upload Profile Picture -->
+  <div class="step" id="stepPhoto">
+    <h2>Upload Your Profile Picture</h2>
+    <input type="file" id="profilePicInput" accept="image/*" onchange="previewProfilePicture()" />
+    <img id="profilePicturePreview" src="#" alt="Profile Picture Preview" />
+    <button onclick="goToStepMatches()">Next</button>
+  </div>
+
+  <!-- Step 7: Swipe Matches -->
+  <div class="step" id="stepMatches">
+    <h2>Swipe Matches at <span id="venueName"></span></h2>
+    <div id="matchCard"></div>
+    <div class="buttons">
+      <button onclick="pass()">❌ Pass</button>
+      <button onclick="like()">✅ Like</button>
+    </div>
+    <div class="likes-list" id="likesList"></div>
+    <button onclick="startOver()">Start Over</button>
+  </div>
+
+  <!-- Step 8: Chats -->
+  <div class="step" id="stepChats">
+    <h2>Your Chats</h2>
+    <div id="chatList"></div>
+    <button onclick="startOver()">Start Over</button>
+
+    <!-- Report Misuse & Admin ONLY here -->
+    <div style="margin-top: 15px;">
+      <button onclick="reportMisuse()">Report Misuse</button>
+      <button onclick="kickUser()">Admin: Kick User</button>
+    </div>
+  </div>
+
+  <!-- Chat Window -->
+  <div class="step" id="stepChatWindow">
+    <h2>Chat with <span id="chatWithName"></span></h2>
+    <div id="chatMessages" style="height:200px; overflow-y:auto; border:1px solid #ccc; padding:10px; margin-bottom:10px;"></div>
+    <input type="text" id="chatInput" placeholder="Type a message..." />
+    <button onclick="sendMessage()">Send</button>
+    <button onclick="goBackToChats()">Back to Chats</button>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  let under18Selected = false;
+  let bannedUsers = [];
+  let users = [{ username: "testuser", password: "12345" }];
+
+  function showStep(stepId) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById(stepId).classList.add('active');
+  }
+
+  function switchAuthTab(tab) {
+    document.getElementById("loginForm").style.display = tab === 'login' ? 'block' : 'none';
+    document.getElementById("signupForm").style.display = tab === 'signup' ? 'block' : 'none';
+    document.getElementById("loginTab").classList.toggle("active", tab === 'login');
+    document.getElementById("signupTab").classList.toggle("active", tab === 'signup');
+  }
+
+  function validateLogin() {
+    const username = document.getElementById("loginUsername").value.trim();
+    const password = document.getElementById("loginPassword").value.trim();
+    const msg = document.getElementById("loginMessage");
+
+    if (bannedUsers.includes(username)) {
+      msg.style.color = "red"; msg.textContent = "This account has been banned."; return;
+    }
+
+    const user = users.find(u => u.username === username && u.password === password);
+    if (user) {
+      msg.style.color = "green"; msg.textContent = "Login successful!";
+      notifyLogin(username);
+      setTimeout(() => showStep("stepAgeChoice"), 800);
+    } else {
+      msg.style.color = "red"; msg.textContent = "Invalid username or password.";
+    }
+  }
+
+  function signupUser() {
+    const username = document.getElementById("signupUsername").value.trim();
+    const password = document.getElementById("signupPassword").value.trim();
+    const msg = document.getElementById("signupMessage");
+
+    if (!username || !password) {
+      msg.style.color = "red"; msg.textContent = "Please fill in all fields."; return;
+    }
+    if (users.find(u => u.username === username)) {
+      msg.style.color = "red"; msg.textContent = "Username already exists."; return;
+    }
+
+    users.push({ username, password });
+    msg.style.color = "green"; msg.textContent = "Account created! You can now log in.";
+    switchAuthTab('login');
+  }
+
+  function chooseUnder18() { under18Selected = true; showStep("stepBirthdate"); }
+  function chooseOver18() { under18Selected = false; showStep("stepBirthdate"); }
+
+  function confirmBirthdate() {
+    const birthdate = document.getElementById("birthdate").value;
+    if (!birthdate) { alert("Please enter your birthdate."); return; }
+    showPartnerRangeOptions();
+  }
+
+  function showPartnerRangeOptions() {
+    const select = document.getElementById("partnerRange");
+    select.innerHTML = "";
+    if (under18Selected) {
+      ["Within 1 year", "Within 2 years", "Within 3 years", "Within 4 years"]
+        .forEach(opt => { let o = document.createElement("option"); o.text = opt; select.add(o); });
+    } else {
+      ["Within 3 years", "Within 5 years", "Within 10 years", "Within 15 years", "Simply over 18"]
+        .forEach(opt => { let o = document.createElement("option"); o.text = opt; select.add(o); });
+    }
+    showStep("stepPartnerRange");
+  }
+
+  function goToStepGender() { showStep("stepGender"); }
+  function goToStepPrefGender() { showStep("stepPrefGender"); }
+  function goToStepPhoto() { showStep("stepPhoto"); }
+  function goToStepMatches() {
+    if (!document.getElementById("profilePicInput").files[0]) {
+      alert("Please upload a profile picture."); return;
+    }
+    document.getElementById("venueName").textContent = document.getElementById("venueSelect").value;
+    showStep("stepMatches");
+  }
+
+  function previewProfilePicture() {
+    const file = document.getElementById('profilePicInput').files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = function () {
+      const preview = document.getElementById('profilePicturePreview');
+      preview.src = reader.result; preview.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function pass() { alert("Pass pressed (demo)."); }
+  function like() { alert("Like pressed (demo)."); }
+  function startOver() { showStep("stepAuth"); }
+
+  function reportMisuse() { alert("Misuse reported."); }
+  function kickUser() {
+    const u = prompt("Enter username to ban:");
+    if (u) { bannedUsers.push(u); alert(u + " banned."); }
+  }
+   const socket = io();
+
+  // Notify server when a user logs in
+  function notifyLogin(username) {
+    socket.emit('login', username);
+  }
+
+  // Multi-user like function
+  function likeUser(matchName) {
+    if (!matchName) return;
+    socket.emit('like', matchName);
+    alert("You liked " + matchName);
+  }
+
+  // Receive likes from other users
+  socket.on('likedBy', username => alert(username + " liked you!"));
+
+  // Send chat messages
+  function sendChat(to, message) {
+    socket.emit('chatMessage', { to, message });
+  }
+
+  // Receive chat messages
+  socket.on('chatMessage', ({ from, message }) => {
+    const chatBox = document.getElementById('chatMessages');
+    if (chatBox) {
+      const p = document.createElement('p');
+      p.textContent = from + ": " + message;
+      chatBox.appendChild(p);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+  });
+</script>
+</body>
+</html>
